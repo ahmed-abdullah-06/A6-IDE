@@ -959,6 +959,76 @@ async function main() {
       JSON.stringify(titleBarBounds),
     );
 
+    // LF9: the command centre stays window-centred, the three layout toggles
+    // sit immediately left of the native caption overlay and never overlap it.
+    const probeTitleLayout = async (width, height) => {
+      await session.send('Emulation.setDeviceMetricsOverride', {
+        width,
+        height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      return session.evaluate(
+        `(() => {
+          const rect = (node) => {
+            const r = node.getBoundingClientRect();
+            return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width, height: r.height };
+          };
+          const center = document.querySelector('.command-center');
+          const menu = document.querySelector('.menu-bar');
+          const actions = document.querySelector('.title-bar__actions');
+          const overlay = navigator.windowControlsOverlay;
+          const area = overlay?.visible && overlay.getTitlebarAreaRect
+            ? overlay.getTitlebarAreaRect()
+            : null;
+          const buttons = actions === null ? [] : [...actions.querySelectorAll('button')];
+          return {
+            innerWidth: window.innerWidth,
+            center: center === null ? null : rect(center),
+            menu: menu === null ? null : rect(menu),
+            actions: actions === null ? null : rect(actions),
+            buttons: buttons.map(rect),
+            labels: buttons.map((node) => node.getAttribute('aria-label')),
+            overlayX: area === null ? null : area.x,
+            actionDrag: actions === null ? null : getComputedStyle(actions).getPropertyValue('-webkit-app-region'),
+            buttonDrag: buttons.map((node) => getComputedStyle(node).getPropertyValue('-webkit-app-region')),
+          };
+        })()`,
+      );
+    };
+    const title1280 = await probeTitleLayout(1280, 720);
+    const title1920 = await probeTitleLayout(1920, 1080);
+    await session.send('Emulation.clearDeviceMetricsOverride');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    const titleLayoutOk = (probe, expectedWidth) =>
+      probe !== null &&
+      probe.innerWidth === expectedWidth &&
+      probe.center !== null &&
+      probe.menu !== null &&
+      probe.actions !== null &&
+      probe.center.width > 0 &&
+      Math.abs((probe.center.left + probe.center.right) / 2 - probe.innerWidth / 2) <= 1.5 &&
+      probe.center.left >= probe.menu.right - 1 &&
+      probe.labels.length === 3 &&
+      !probe.labels.includes('Settings') &&
+      probe.buttons.every(
+        (b, index) =>
+          b.width > 0 &&
+          b.height > 0 &&
+          b.left >= probe.center.right - 1 &&
+          (index === 0 || b.left >= probe.buttons[index - 1].right - 1) &&
+          (probe.overlayX === null || b.right <= probe.overlayX - 1),
+      ) &&
+      probe.actions.right <= probe.innerWidth - 1 &&
+      probe.actionDrag === 'no-drag' &&
+      probe.buttonDrag.every((value) => value === 'no-drag');
+    check(
+      'title bar stays centred, overlap-free and non-draggable at 1280 and 1920',
+      titleLayoutOk(title1280, 1280) && titleLayoutOk(title1920, 1920),
+      JSON.stringify({ title1280, title1920 }),
+    );
+
     const bridge = await session.evaluate(
       `typeof window.nova === 'object' && window.nova !== null`,
     );
@@ -5703,6 +5773,7 @@ async function main() {
           menuItems: count('.menu-bar__top'),
           commandCenter: node('.title-bar__actions button[aria-label="Open Command Palette"], .command-center') !== null,
           layoutActions: count('.title-bar__actions button'),
+          titleSettingsAction: node('.title-bar__actions button[aria-label="Settings"]') !== null,
           activityItems: count('.activity-bar__item'),
           openEditors: document.body.innerText.includes('OPEN EDITORS'),
           treeNodes: count('.tree-node'),
@@ -5724,7 +5795,9 @@ async function main() {
       'final scorecard DOM/CSS assertions cover the completed shell',
       scorecard.titleBar === true &&
         scorecard.menuItems >= 5 && scorecard.commandCenter === true &&
-        scorecard.layoutActions >= 4 && scorecard.activityItems === 4 &&
+        scorecard.layoutActions === 3 &&
+        scorecard.titleSettingsAction === false &&
+        scorecard.activityItems === 4 &&
         scorecard.openEditors === true && scorecard.treeNodes > 0 &&
         scorecard.tabs > 0 && scorecard.breadcrumbs === true &&
         scorecard.minimap === true && scorecard.currentLine > 0 &&

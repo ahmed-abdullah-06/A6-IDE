@@ -6,6 +6,8 @@ export interface IconButtonProps
   icon: ReactNode;
   size?: 'sm' | 'md';
   active?: boolean;
+  /** Display-only shortcut shown in the tooltip and exposed to assistive tech. */
+  shortcut?: string;
 }
 
 /** Shared icon-only button with a tooltip and accessible name. */
@@ -14,6 +16,7 @@ export function IconButton({
   icon,
   size = 'md',
   active,
+  shortcut,
   className = '',
   type = 'button',
   ...rest
@@ -22,8 +25,9 @@ export function IconButton({
     <button
       {...rest}
       type={type}
-      title={label}
+      title={shortcut === undefined ? label : `${label} (${shortcut})`}
       aria-label={label}
+      aria-keyshortcuts={shortcut}
       aria-pressed={active === undefined ? undefined : active}
       className={`ui-icon-button ui-icon-button--${size}${
         active === true ? ' ui-icon-button--active' : ''

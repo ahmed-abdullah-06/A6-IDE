@@ -33,14 +33,39 @@
   align-items: center;
   gap: var(--space-1);
   height: var(--titlebar-height);
-  /* Reserve space for Windows caption buttons. env() tracks the actual overlay
-     geometry; the token is the fallback when WCO geometry is unavailable. */
-  padding-right: max(
-    var(--titlebar-overlay-width),
-    calc(100vw - env(titlebar-area-x, calc(100vw - var(--titlebar-overlay-width))) - env(titlebar-area-width, var(--titlebar-overlay-width)))
-  );
   background: var(--surface-chrome);
   border-bottom: 1px solid var(--border);
+  -webkit-app-region: drag;
+}
+
+/* Three columns of equal weight keep the command centre window-centred at
+   normal sizes; when space runs out the centre shrinks before the menus and
+   layout toggles reach their minimum width. */
+.title-bar__start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex: 1 1 0;
+  min-width: max-content;
+  -webkit-app-region: drag;
+}
+
+.title-bar__center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 1 520px;
+  min-width: 0;
+  -webkit-app-region: drag;
+}
+
+.title-bar__end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+  flex: 1 1 0;
+  min-width: max-content;
   -webkit-app-region: drag;
 }
 
@@ -79,10 +104,8 @@
   display: flex;
   align-items: center;
   gap: 7px;
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(40%, 520px);
+  width: 100%;
+  max-width: 520px;
   height: 22px;
   padding: 0 9px;
   border: 1px solid var(--border-strong);
@@ -112,18 +135,25 @@
   white-space: nowrap;
 }
 
-.title-bar__spacer {
-  flex: 1;
-  -webkit-app-region: drag;
-}
-
 .title-bar__actions {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   flex: none;
-  padding-right: var(--space-2);
   -webkit-app-region: no-drag;
+}
+
+/* Reserved for the native Windows caption buttons drawn by titleBarOverlay.
+   Keeping the reserve inside the right column lets the command centre stay
+   window-centred without the overlay pushing it off-axis. */
+.title-bar__overlay {
+  flex: none;
+  align-self: stretch;
+  width: max(
+    var(--titlebar-overlay-width),
+    calc(100vw - env(titlebar-area-x, calc(100vw - var(--titlebar-overlay-width))) - env(titlebar-area-width, var(--titlebar-overlay-width)))
+  );
+  -webkit-app-region: drag;
 }
 
 .title-bar button,

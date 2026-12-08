@@ -4,7 +4,8 @@
  * The native title bar and native menu are removed in the main process, so
  * this row owns the app mark, the command menu, a centred command centre and
  * the layout/panel controls. `titleBarOverlay` draws the Windows window
- * buttons on the far right; `title-bar__actions` reserves space for them.
+ * buttons on the far right; `title-bar__overlay` reserves space for them and
+ * the layout toggles sit immediately to its left.
  */
 import { useEffect, type MouseEvent, type ReactNode } from 'react';
 import a6Mark from '../../../../icons/a6-32.png';
@@ -109,57 +110,61 @@ export function TitleBar({
 
   return (
     <header className="title-bar" onDoubleClick={handleDoubleClick}>
-      <span className="title-bar__brand" aria-hidden="true">
-        <img src={a6Mark} alt="" width={18} height={18} draggable={false} />
-      </span>
-      <MenuBar
-        sections={sections}
-        onExecute={onExecute}
-        onCaptureFocus={onCaptureFocus}
-        onOpenChange={onOpenChange}
-      />
-      <button
-        type="button"
-        className="command-center"
-        title={`${title} — Open Command Palette${
-          paletteShortcut === '' ? '' : ` (${paletteShortcut})`
-        }`}
-        aria-label="Open Command Palette"
-        onClick={() => onExecute(COMMAND_IDS.commandPalette)}
-      >
-        <Icon name="commandCenter" size={13} className="command-center__icon" />
-        <span className="command-center__title">{title}</span>
-      </button>
-      <span className="title-bar__spacer" />
-      {chordHint === null ? null : (
-        <span className="menu-bar__hint" role="status">
-          {chordHint} · Esc to cancel
+      <div className="title-bar__start">
+        <span className="title-bar__brand" aria-hidden="true">
+          <img src={a6Mark} alt="" width={18} height={18} draggable={false} />
         </span>
-      )}
-      <div className="title-bar__actions">
-        <IconButton
-          label="Toggle Sidebar"
-          icon={<Icon name="layoutSidebar" size={16} />}
-          active={sidebarVisible}
-          onClick={onToggleSidebar}
+        <MenuBar
+          sections={sections}
+          onExecute={onExecute}
+          onCaptureFocus={onCaptureFocus}
+          onOpenChange={onOpenChange}
         />
-        <IconButton
-          label="Toggle Panel"
-          icon={<Icon name="layoutPanel" size={16} />}
-          active={bottomPanelVisible}
-          onClick={onToggleBottomPanel}
-        />
-        <IconButton
-          label="Toggle AI Panel"
-          icon={<Icon name="panelRight" size={16} />}
-          active={aiPanelVisible}
-          onClick={onToggleAiPanel}
-        />
-        <IconButton
-          label="Settings"
-          icon={<Icon name="settings" size={16} />}
-          onClick={() => onExecute(COMMAND_IDS.openSettings)}
-        />
+      </div>
+      <div className="title-bar__center">
+        <button
+          type="button"
+          className="command-center"
+          title={`${title} — Open Command Palette${
+            paletteShortcut === '' ? '' : ` (${paletteShortcut})`
+          }`}
+          aria-label="Open Command Palette"
+          onClick={() => onExecute(COMMAND_IDS.commandPalette)}
+        >
+          <Icon name="commandCenter" size={13} className="command-center__icon" />
+          <span className="command-center__title">{title}</span>
+        </button>
+      </div>
+      <div className="title-bar__end">
+        {chordHint === null ? null : (
+          <span className="menu-bar__hint" role="status">
+            {chordHint} · Esc to cancel
+          </span>
+        )}
+        <div className="title-bar__actions">
+          <IconButton
+            label="Toggle Sidebar"
+            shortcut="Ctrl+Shift+E"
+            icon={<Icon name="layoutSidebar" size={16} />}
+            active={sidebarVisible}
+            onClick={onToggleSidebar}
+          />
+          <IconButton
+            label="Toggle Panel"
+            shortcut="Ctrl+`"
+            icon={<Icon name="layoutPanel" size={16} />}
+            active={bottomPanelVisible}
+            onClick={onToggleBottomPanel}
+          />
+          <IconButton
+            label="Toggle AI Panel"
+            shortcut="Ctrl+L"
+            icon={<Icon name="panelRight" size={16} />}
+            active={aiPanelVisible}
+            onClick={onToggleAiPanel}
+          />
+        </div>
+        <span className="title-bar__overlay" aria-hidden="true" />
       </div>
     </header>
   );
