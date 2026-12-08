@@ -67,7 +67,7 @@
 
 .ui-button--secondary:hover:not(:disabled) {
   background: var(--surface-hover);
-  border-color: var(--accent);
+  border-color: var(--border-strong);
 }
 
 .ui-button--ghost {

@@ -2328,6 +2328,47 @@ async function main() {
       JSON.stringify(settingsForm),
     );
 
+    // LF9: the Settings page is a flat list of sections separated by a thin
+    // line, with the toggle control on the right and no card chrome.
+    const settingsFlat = await session.evaluate(
+      `(() => {
+        const section = document.querySelector('.settings-view__section');
+        const active = document.querySelector('.settings-view__section--active');
+        const privacyToggle = document.querySelector('#settings-privacy .ui-toggle');
+        const provider = document.querySelector('.ai-settings__provider--active');
+        const sectionStyle = section === null ? null : getComputedStyle(section);
+        const activeStyle = active === null ? null : getComputedStyle(active);
+        const providerStyle = provider === null ? null : getComputedStyle(provider);
+        const primaryCounts = [...document.querySelectorAll('.settings-view__section')]
+          .map((node) => node.querySelectorAll('.ui-button--primary').length);
+        return {
+          borderTop: sectionStyle === null ? null : sectionStyle.borderTopWidth,
+          borderBottom: sectionStyle === null ? null : sectionStyle.borderBottomWidth,
+          background: sectionStyle === null ? null : sectionStyle.backgroundColor,
+          radius: sectionStyle === null ? null : sectionStyle.borderTopLeftRadius,
+          activeShadow: activeStyle === null ? null : activeStyle.boxShadow,
+          activeBackground: activeStyle === null ? null : activeStyle.backgroundColor,
+          toggleDirection: privacyToggle === null ? null : getComputedStyle(privacyToggle).flexDirection,
+          providerBackground: providerStyle === null ? null : providerStyle.backgroundColor,
+          maxPrimaryPerSection: primaryCounts.length === 0 ? 0 : Math.max(...primaryCounts),
+        };
+      })()`,
+    );
+    check(
+      'Settings sections are flat lists with neutral provider rows',
+      settingsFlat.borderTop === '0px' &&
+        settingsFlat.borderBottom === '1px' &&
+        settingsFlat.background === 'rgba(0, 0, 0, 0)' &&
+        settingsFlat.radius === '0px' &&
+        settingsFlat.activeShadow === 'none' &&
+        settingsFlat.activeBackground === 'rgba(0, 0, 0, 0)' &&
+        settingsFlat.toggleDirection === 'row-reverse' &&
+        settingsFlat.providerBackground !== null &&
+        settingsFlat.providerBackground !== 'rgba(0, 0, 0, 0)' &&
+        settingsFlat.maxPrimaryPerSection <= 1,
+      JSON.stringify(settingsFlat),
+    );
+
     const providerConfigured = await session.evaluate(
       `(() => {
         const input = document.querySelector('.ai-settings__address-input');
