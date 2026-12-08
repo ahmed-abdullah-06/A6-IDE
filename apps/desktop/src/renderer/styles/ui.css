@@ -39,7 +39,7 @@
 
 .ui-button--primary {
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .ui-button--primary:hover:not(:disabled) {
@@ -52,7 +52,7 @@
 
 .ui-button--danger {
   background: var(--danger);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .ui-button--danger:hover:not(:disabled) {
@@ -473,7 +473,7 @@
 
 .ui-toggle__switch--on .ui-toggle__thumb {
   transform: translateX(14px);
-  background: #ffffff;
+  background: var(--on-accent);
 }
 
 .ui-toggle__text {

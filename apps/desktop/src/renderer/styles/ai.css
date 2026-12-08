@@ -144,7 +144,7 @@
 .ai-panel__action--primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .ai-panel__controls,
@@ -318,7 +318,7 @@
 .ai-panel__send-button.ui-icon-button:not(:disabled) {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .ai-panel__send-button.ui-icon-button:disabled {
@@ -367,13 +367,13 @@
 }
 
 .ai-model-chip__marker--local {
-  background: rgba(74, 181, 107, 0.18);
-  color: #4ab56b;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .ai-model-chip__marker--cloud {
-  background: rgba(240, 180, 41, 0.18);
-  color: #f0b429;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .ai-panel__attach-menu,
@@ -519,7 +519,7 @@
 }
 
 .ai-message__link {
-  color: var(--color-accent);
+  color: var(--color-accent-text);
   cursor: pointer;
   text-decoration: underline;
 }
@@ -697,13 +697,13 @@
 }
 
 .ai-badge--local {
-  background: rgba(76, 175, 128, 0.18);
-  color: #6fcf97;
+  background: var(--success-soft);
+  color: var(--success);
 }
 
 .ai-badge--cloud {
-  background: rgba(240, 180, 41, 0.18);
-  color: #f0b429;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 /* The mode switch of the AI panel (chat and agent) --------------------- */
@@ -784,9 +784,9 @@
 }
 
 .ai-models__badge {
-  background: rgba(76, 175, 128, 0.18);
+  background: var(--success-soft);
   border-radius: 999px;
-  color: #6fcf97;
+  color: var(--success);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -802,7 +802,7 @@
 }
 
 .ai-models__fit[data-fit="may-not-fit"] {
-  color: #f0b429;
+  color: var(--warning);
 }
 
 .ai-models__item-actions {
@@ -812,7 +812,7 @@
 }
 
 .ai-models__delete {
-  color: #f08a8a;
+  color: var(--danger);
 }
 
 .ai-models__details {
@@ -896,8 +896,8 @@
 }
 
 .ai-badge--local-only {
-  background: rgba(240, 180, 41, 0.18);
-  color: #f0b429;
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .ai-settings__confirm--local-only {
@@ -907,7 +907,7 @@
 .ai-panel__action--recording {
   border-color: var(--color-danger);
   color: var(--color-danger);
-  background: rgba(240, 80, 80, 0.12);
+  background: var(--danger-soft);
 }
 
 .ai-panel__voice-status {
@@ -1022,26 +1022,4 @@
 
 .voice-settings__local-only {
   color: var(--color-warning, var(--color-danger));
-}
-
-/* LF5 light-theme pass: the dark-theme literal badge colours do not have
-   enough contrast on white surfaces, so override them with the light tokens. */
-:root[data-theme='light'] .ai-badge--local,
-:root[data-theme='light'] .ai-models__badge {
-  background: rgba(47, 125, 60, 0.14);
-  color: #1f6b32;
-}
-
-:root[data-theme='light'] .ai-badge--cloud,
-:root[data-theme='light'] .ai-badge--local-only,
-:root[data-theme='light'] .ai-models__fit[data-fit='may-not-fit'] {
-  color: #8f6416;
-}
-
-:root[data-theme='light'] .ai-models__delete {
-  color: #a4262c;
-}
-
-:root[data-theme='light'] .ai-panel__action--recording {
-  background: rgba(205, 43, 49, 0.1);
 }

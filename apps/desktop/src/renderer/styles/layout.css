@@ -190,7 +190,7 @@
   padding: 0 4px;
   border-radius: 8px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 10px;
   font-weight: 600;
 }
@@ -556,7 +556,7 @@ button.status-bar__item:hover {
   padding: 0 3px;
   border-radius: 999px;
   background: var(--accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: 10px;
   line-height: 14px;
   text-align: center;

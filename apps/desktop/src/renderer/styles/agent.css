@@ -197,7 +197,7 @@
   background: var(--color-accent);
   border: 1px solid var(--color-accent);
   border-radius: var(--radius);
-  color: #ffffff;
+  color: var(--on-accent);
   cursor: pointer;
   font-size: var(--font-size-small);
   padding: 2px 10px;
@@ -544,7 +544,7 @@
 .agent-panel__action--primary {
   background: var(--color-accent);
   border-color: var(--color-accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 /* The review of a proposal --------------------------------------------- */
@@ -584,7 +584,7 @@
 .agent-proposal__accept {
   background: var(--color-accent);
   border: 1px solid var(--color-accent);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .agent-proposal__reject {

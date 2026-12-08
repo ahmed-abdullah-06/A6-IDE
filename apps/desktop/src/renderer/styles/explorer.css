@@ -176,7 +176,7 @@
   padding: 7px 16px;
   border-radius: var(--radius);
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--on-accent);
   font-size: var(--font-size-base);
   transition: filter var(--transition);
 }
@@ -289,11 +289,7 @@
 }
 
 .tree-node__icon--folder {
-  color: #dcb67a;
-}
-
-:root[data-theme='light'] .tree-node__icon--folder {
-  color: #9a6b2f;
+  color: var(--icon-folder);
 }
 
 .tree-node__label {

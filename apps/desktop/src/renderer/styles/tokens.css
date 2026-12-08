@@ -16,7 +16,7 @@
   --surface-chrome: #181818;
   --surface-sidebar: #181818;
   --surface-panel: #181818;
-  --surface-input: #313131;
+  --surface-input: #2d2d2d;
   --surface-raised: #252526;
   --surface-hover: #2a2d2e;
   --surface-active: #37373d;
@@ -27,7 +27,7 @@
 
   /* Text */
   --text: #cccccc;
-  --text-muted: #9d9d9d;
+  --text-muted: #a6a6a6;
   --text-faint: #737373;
 
   /* Accent — focus, active indicators and the command centre. */
@@ -35,7 +35,7 @@
   --accent-hover: #1a83d8;
   --accent-pressed: #0266b3;
   --accent-soft: rgba(0, 120, 212, 0.16);
-  --accent-text: #4da3f0;
+  --accent-text: #5aaaf5;
 
   /* A6 brand blue is kept separate so branding does not drift with the accent. */
   --brand: #2f9bf0;
@@ -48,6 +48,17 @@
   --danger: #f14c4c;
   --warning: #cca700;
   --success: #89d185;
+
+  /* Foreground on filled accent/danger controls. */
+  --on-accent: #ffffff;
+
+  /* Low-saturation tints behind status chips, badges and callouts. */
+  --success-soft: rgba(137, 209, 133, 0.16);
+  --warning-soft: rgba(204, 167, 0, 0.18);
+  --danger-soft: rgba(241, 76, 76, 0.14);
+
+  /* Explorer folder glyph. */
+  --icon-folder: #dcb67a;
 
   /* Spacing scale */
   --space-1: 4px;
@@ -152,6 +163,17 @@
   --danger: #cd2b31;
   --warning: #8f6416;
   --success: #2f7d3c;
+
+  /* Foreground on filled accent/danger controls. */
+  --on-accent: #ffffff;
+
+  /* Low-saturation tints behind status chips, badges and callouts. */
+  --success-soft: rgba(47, 125, 60, 0.14);
+  --warning-soft: rgba(143, 100, 22, 0.14);
+  --danger-soft: rgba(205, 43, 49, 0.1);
+
+  /* Explorer folder glyph. */
+  --icon-folder: #9a6b2f;
 
   /* Legacy aliases */
   --color-background: var(--surface-app);

@@ -12,7 +12,7 @@ export const TERMINAL_THEMES: Readonly<Record<Theme, ITheme>> = {
   dark: {
     background: '#1f1f1f',
     foreground: '#cccccc',
-    cursor: '#4da3f0',
+    cursor: '#5aaaf5',
     cursorAccent: '#1f1f1f',
     selectionBackground: 'rgba(0, 120, 212, 0.25)',
   },
