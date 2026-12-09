@@ -171,6 +171,16 @@
   inset: 0;
 }
 
+/* Monaco paints the minimap canvases at 90% opacity, so a long line scrolling
+   under the gutter showed through them. The workbench minimap is opaque. */
+.editor-content .monaco-editor .minimap canvas {
+  opacity: 1;
+}
+
+.editor-content .monaco-editor .minimap {
+  overflow: hidden;
+}
+
 .editor-loading {
   display: flex;
   align-items: center;

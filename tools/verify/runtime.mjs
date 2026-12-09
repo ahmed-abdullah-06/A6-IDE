@@ -676,6 +676,9 @@ function createFixture() {
   git('commit', '-m', 'initial commit');
   git('branch', 'feature/verify');
   writeFileSync(path.join(root, 'untracked.txt'), 'untracked\n', 'utf8');
+  // Raster files prove the explorer uses a neutral image glyph instead of
+  // the red error colour reserved for real problems.
+  writeFileSync(path.join(root, 'logo.png'), 'png\n', 'utf8');
   // A file with a type error, so the problems panel has something to show.
   // The braces and indentation also give the editor guide check real tokens
   // to render; the type error keeps the diagnostics check meaningful.
@@ -1459,6 +1462,77 @@ async function main() {
     );
     check('the explorer tree is reachable', treeExpanded === true);
 
+    const imageIcon = await waitFor(
+      session,
+      `(() => {
+        const labels = [...document.querySelectorAll('.tree-node__label')];
+        const label = labels.find((node) => node.textContent === 'logo.png');
+        const icon = label?.closest('.tree-node')?.querySelector('svg');
+        if (icon === undefined || icon === null) return false;
+        const [red, green, blue] = getComputedStyle(icon).color
+          .match(/\\d+/g)?.map(Number) ?? [];
+        return { color: getComputedStyle(icon).color, red, green, blue };
+      })()`,
+      5000,
+    );
+    check(
+      'image files use a neutral icon instead of the red error colour',
+      imageIcon !== false &&
+        imageIcon.red === imageIcon.green &&
+        imageIcon.green === imageIcon.blue &&
+        imageIcon.red > 100,
+      JSON.stringify(imageIcon),
+    );
+
+    // LF9: the header shows one overflow menu instead of bare refresh/close
+    // icons; every header action stays reachable from it.
+    const overflowOpened = await session.evaluate(
+      `(() => {
+        const trigger = document.querySelector('.explorer__overflow-trigger');
+        if (trigger === null) return false;
+        trigger.click();
+        return true;
+      })()`,
+    );
+    const overflowMenu = await waitFor(
+      session,
+      `(() => {
+        const menu = document.querySelector(
+          '.explorer__menu[aria-label="Explorer actions"]');
+        if (menu === null) return false;
+        return {
+          labels: [...menu.querySelectorAll('[role="menuitem"]')]
+            .map((node) => node.textContent),
+          expanded: document
+            .querySelector('.explorer__overflow-trigger')
+            ?.getAttribute('aria-expanded') ?? null,
+          headerClose: document.querySelector(
+            '.explorer__header button[aria-label="Close Folder"]') !== null,
+        };
+      })()`,
+      5000,
+    );
+    await session.pressKey('Escape', 27);
+    const overflowClosed = await waitFor(
+      session,
+      `document.querySelector(
+        '.explorer__menu[aria-label="Explorer actions"]') === null`,
+      5000,
+    );
+    const overflowLabels = overflowMenu === false ? [] : overflowMenu.labels;
+    check(
+      'the explorer header folds its actions into one overflow menu',
+      overflowOpened === true &&
+        overflowMenu !== false &&
+        overflowMenu.expanded === 'true' &&
+        overflowMenu.headerClose === false &&
+        ['New File', 'New Folder', 'Refresh', 'Collapse All'].every((label) =>
+          overflowLabels.includes(label),
+        ) &&
+        overflowClosed === true,
+      JSON.stringify({ overflowOpened, overflowMenu, overflowClosed }),
+    );
+
     const fileOpened = await waitFor(
       session,
       `(() => {
@@ -1505,6 +1579,40 @@ async function main() {
       'Monaco renders the LF3 editor guides and current line',
       editorChrome !== false,
       JSON.stringify(editorChrome),
+    );
+
+    // LF9: the editor uses the compact Windows code stack and the minimap
+    // paints an opaque layer that stays inside the editor column.
+    const editorTypography = await waitFor(
+      session,
+      `(() => {
+        const line = document.querySelector('.editor-content .view-line');
+        const minimap = document.querySelector('.editor-content .minimap');
+        const content = document.querySelector('.editor-content');
+        if (line === null || minimap === null || content === null) return false;
+        const lineStyle = getComputedStyle(line);
+        const canvas = minimap.querySelector('canvas');
+        const minimapRect = minimap.getBoundingClientRect();
+        const contentRect = content.getBoundingClientRect();
+        return {
+          fontFamily: lineStyle.fontFamily,
+          fontSize: lineStyle.fontSize,
+          lineHeight: lineStyle.lineHeight,
+          minimapOpacity: canvas === null ? null : getComputedStyle(canvas).opacity,
+          minimapClipped: minimapRect.right <= contentRect.right + 1,
+        };
+      })()`,
+      10000,
+    );
+    check(
+      'the editor uses the Windows code font and an opaque clipped minimap',
+      editorTypography !== false &&
+        /Consolas/.test(editorTypography.fontFamily) &&
+        editorTypography.fontSize === '14px' &&
+        Number.parseFloat(editorTypography.lineHeight) === 20 &&
+        editorTypography.minimapOpacity === '1' &&
+        editorTypography.minimapClipped === true,
+      JSON.stringify(editorTypography),
     );
 
     const statusContext = await waitFor(

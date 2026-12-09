@@ -20,6 +20,10 @@ import {
   ExplorerContextMenu,
   type ExplorerMenuState,
 } from './ExplorerContextMenu';
+import {
+  ExplorerOverflowMenu,
+  type ExplorerOverflowItem,
+} from './ExplorerOverflowMenu';
 import { FileTreeNode } from './FileTreeNode';
 import { FileIcon } from '../fileIcons';
 
@@ -47,11 +51,15 @@ export function Explorer({ focusSignal, createFileSignal }: ExplorerProps): Reac
   const treeRef = useRef<HTMLDivElement | null>(null);
   const loadingRef = useRef<Set<string>>(new Set());
   const [menu, setMenu] = useState<ExplorerMenuState | null>(null);
+  const [overflow, setOverflow] = useState<{ x: number; y: number } | null>(
+    null,
+  );
   const [openEditorsExpanded, setOpenEditorsExpanded] = useState(true);
 
   // A stale menu must not survive a workspace switch.
   useEffect(() => {
     setMenu(null);
+    setOverflow(null);
   }, [state.workspace?.rootPath]);
 
   // Ctrl+Shift+E moves focus into the tree.
@@ -282,6 +290,45 @@ export function Explorer({ focusSignal, createFileSignal }: ExplorerProps): Reac
   }, [dispatch]);
 
   const workspace = state.workspace;
+  const rootEntry: FileEntry | null =
+    workspace === null
+      ? null
+      : {
+          name: workspace.name,
+          path: workspace.rootPath,
+          kind: 'directory',
+        };
+  const overflowItems: ExplorerOverflowItem[] =
+    rootEntry === null
+      ? []
+      : [
+          {
+            label: 'New File',
+            onSelect: () => beginCreate(rootEntry, 'file'),
+          },
+          {
+            label: 'New Folder',
+            onSelect: () => beginCreate(rootEntry, 'directory'),
+          },
+          {
+            label: 'Refresh',
+            onSelect: actions.refresh,
+          },
+          {
+            label: 'Collapse All',
+            onSelect: () => {
+              for (const path of state.expandedPaths) {
+                if (path !== rootEntry.path) {
+                  dispatch({ type: 'collapse', path });
+                }
+              }
+            },
+          },
+          {
+            label: 'Close Folder',
+            onSelect: () => void handleCloseWorkspace(),
+          },
+        ];
 
   return (
     <div className="explorer">
@@ -294,45 +341,20 @@ export function Explorer({ focusSignal, createFileSignal }: ExplorerProps): Reac
           <div className="explorer__actions">
             <button
               type="button"
-              className="icon-button"
-              title="Refresh Explorer"
-              aria-label="Refresh Explorer"
-              onClick={actions.refresh}
+              className="icon-button explorer__overflow-trigger"
+              title="More Actions…"
+              aria-label="More Actions"
+              aria-haspopup="menu"
+              aria-expanded={overflow !== null}
+              onClick={(event) => {
+                const rect = event.currentTarget.getBoundingClientRect();
+                setOverflow({
+                  x: rect.right,
+                  y: rect.bottom + 4,
+                });
+              }}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M20 11a8 8 0 1 0-.6 4" />
-                <path d="M20 5v6h-6" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="icon-button"
-              title="Close Folder"
-              aria-label="Close Folder"
-              onClick={() => void handleCloseWorkspace()}
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6L6 18" />
-              </svg>
+              <Icon name="more" size={16} />
             </button>
           </div>
         ) : null}
@@ -436,6 +458,15 @@ export function Explorer({ focusSignal, createFileSignal }: ExplorerProps): Reac
           />
         </div>
       )}
+
+      {overflow !== null && workspace !== null ? (
+        <ExplorerOverflowMenu
+          x={overflow.x}
+          y={overflow.y}
+          items={overflowItems}
+          onClose={() => setOverflow(null)}
+        />
+      ) : null}
 
       {menu !== null && workspace !== null ? (
         <ExplorerContextMenu

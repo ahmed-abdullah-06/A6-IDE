@@ -6,10 +6,10 @@ import { loadMonaco } from './monacoSetup';
 import { A6_MONACO_THEME_IDS } from './monacoTheme';
 import { onEditorLayout, onReveal, setActiveEditor } from './editorCommands';
 
-/** Mirrors --font-mono / --line-height-code in styles/tokens.css (LF1). */
-const EDITOR_FONT =
-  "'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace";
-const EDITOR_LINE_HEIGHT = 19;
+/** Mirrors --font-mono / --font-size-code / --line-height-code in tokens.css. */
+const EDITOR_FONT = "Consolas, 'Cascadia Code', 'Courier New', monospace";
+const EDITOR_FONT_SIZE = 14;
+const EDITOR_LINE_HEIGHT = 20;
 
 interface MonacoEditorProps {
   tab: EditorTab | null;
@@ -64,7 +64,7 @@ export function MonacoEditor({
       editor = monaco.editor.create(containerRef.current, {
         automaticLayout: true,
         fontFamily: EDITOR_FONT,
-        fontSize: 13,
+        fontSize: EDITOR_FONT_SIZE,
         lineHeight: EDITOR_LINE_HEIGHT,
         minimap: { enabled: true },
         tabSize: 2,
