@@ -149,10 +149,7 @@
 .title-bar__overlay {
   flex: none;
   align-self: stretch;
-  width: max(
-    var(--titlebar-overlay-width),
-    calc(100vw - env(titlebar-area-x, calc(100vw - var(--titlebar-overlay-width))) - env(titlebar-area-width, var(--titlebar-overlay-width)))
-  );
+  width: var(--titlebar-overlay-width);
   -webkit-app-region: drag;
 }
 

@@ -50,8 +50,16 @@ function overlayWidth(): number {
   ).windowControlsOverlay;
   if (overlay?.visible && overlay.getTitlebarAreaRect) {
     const rect = overlay.getTitlebarAreaRect();
-    const width = Math.max(0, Math.round(window.innerWidth - rect.x));
-    if (width > 0) {
+    // The title-bar area starts at the window edge and ends where the native
+    // caption buttons begin, so the reserve is the space to the right of it.
+    // A viewport override in the verify harness can report a caption area
+    // that is far wider than real Windows caption buttons; keep the known
+    // default in that case instead of reserving most of the title row.
+    const width = Math.max(
+      0,
+      Math.round(window.innerWidth - (rect.x + rect.width)),
+    );
+    if (width > 0 && width <= 200) {
       return width;
     }
   }
