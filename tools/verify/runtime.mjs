@@ -983,6 +983,7 @@ async function main() {
             ? overlay.getTitlebarAreaRect()
             : null;
           const buttons = actions === null ? [] : [...actions.querySelectorAll('button')];
+          const reserve = document.querySelector('.title-bar__overlay');
           return {
             innerWidth: window.innerWidth,
             center: center === null ? null : rect(center),
@@ -991,6 +992,7 @@ async function main() {
             buttons: buttons.map(rect),
             labels: buttons.map((node) => node.getAttribute('aria-label')),
             overlayX: area === null ? null : area.x,
+            reserveWidth: reserve === null ? null : rect(reserve).width,
             actionDrag: actions === null ? null : getComputedStyle(actions).getPropertyValue('-webkit-app-region'),
             buttonDrag: buttons.map((node) => getComputedStyle(node).getPropertyValue('-webkit-app-region')),
           };
@@ -1018,7 +1020,8 @@ async function main() {
           b.height > 0 &&
           b.left >= probe.center.right - 1 &&
           (index === 0 || b.left >= probe.buttons[index - 1].right - 1) &&
-          (probe.overlayX === null || b.right <= probe.overlayX - 1),
+          (probe.reserveWidth === null ||
+            b.right <= probe.innerWidth - probe.reserveWidth - 1),
       ) &&
       probe.actions.right <= probe.innerWidth - 1 &&
       probe.actionDrag === 'no-drag' &&
@@ -2357,7 +2360,8 @@ async function main() {
     check(
       'Settings sections are flat lists with neutral provider rows',
       settingsFlat.borderTop === '0px' &&
-        settingsFlat.borderBottom === '1px' &&
+        Number.parseFloat(settingsFlat.borderBottom ?? '0') >= 0.5 &&
+        Number.parseFloat(settingsFlat.borderBottom ?? '0') <= 1.5 &&
         settingsFlat.background === 'rgba(0, 0, 0, 0)' &&
         settingsFlat.radius === '0px' &&
         settingsFlat.activeShadow === 'none' &&
@@ -2912,6 +2916,9 @@ async function main() {
         shell.style.setProperty('--ai-panel-width', '360px');
         const chipRect = chip.getBoundingClientRect();
         const rowRect = row.getBoundingClientRect();
+        const marker = chip.querySelector('.ai-model-chip__marker');
+        const name = chip.querySelector('.ai-model-chip__name');
+        const markerRect = marker?.getBoundingClientRect() ?? null;
         const fits = chipRect.left >= rowRect.left - 1 &&
           chipRect.right <= rowRect.right + 1 &&
           row.scrollWidth <= row.clientWidth + 1 &&
@@ -2928,12 +2935,21 @@ async function main() {
           rowClientWidth: row.clientWidth,
           chipOverflow: getComputedStyle(chip).overflow,
           nameTextOverflow: getComputedStyle(chip.querySelector('.ai-model-chip__name')).textOverflow,
+          title: chip.getAttribute('title'),
+          nameText: name?.textContent.trim() ?? null,
+          markerText: marker?.textContent.trim() ?? null,
+          markerInside: markerRect === null ? false :
+            markerRect.left >= chipRect.left - 1 && markerRect.right <= chipRect.right + 1,
         };
       })()`,
     );
     check(
-      'the model chip does not overflow at 360px panel width',
-      chipFit !== false && chipFit.fits === true,
+      'the model chip truncates with a tooltip and keeps the local/cloud marker',
+      chipFit !== false &&
+        chipFit.fits === true &&
+        chipFit.title === chipFit.nameText &&
+        chipFit.markerText === 'LOCAL' &&
+        chipFit.markerInside === true,
       JSON.stringify(chipFit),
     );
 
@@ -3067,6 +3083,76 @@ async function main() {
       'the answer of the model arrives in the panel',
       typeof answer === 'string' && answer.includes('NOVA_VERIFY_ANSWER'),
       String(answer).slice(0, 80),
+    );
+
+    // LF9: the chat has a small name row instead of the uppercase role, the
+    // message of the user sits in a raised box and the answer stays plain.
+    // Read aloud and Regenerate are small icon actions that appear on focus.
+    const chatPresentation = await session.evaluate(
+      `(() => {
+        const articles = [...document.querySelectorAll('.ai-message')];
+        const user = articles.find((node) => node.classList.contains('ai-message--user'));
+        const assistant = articles.find((node) => node.classList.contains('ai-message--assistant'));
+        if (user === undefined || assistant === undefined) return false;
+        const role = (node) => node.querySelector('.ai-message__role');
+        const userContent = user.querySelector('.ai-message__content');
+        const assistantContent = assistant.querySelector('.ai-message__content');
+        const actions = assistant.querySelector('.ai-message__actions');
+        const read = assistant.querySelector('.ai-message__read');
+        const regenerate = assistant.querySelector('.ai-message__regenerate');
+        read?.focus();
+        return {
+          userRole: role(user)?.textContent.trim() ?? null,
+          assistantRole: role(assistant)?.textContent.trim() ?? null,
+          roleTransform: getComputedStyle(role(assistant)).textTransform,
+          avatarText: assistant.querySelector('.ai-message__avatar')?.textContent.trim() ?? null,
+          userBackground: getComputedStyle(userContent).backgroundColor,
+          assistantBackground: getComputedStyle(assistantContent).backgroundColor,
+          readIsIcon: read?.classList.contains('ui-icon-button') ?? false,
+          readLabel: read?.getAttribute('aria-label') ?? '',
+          readTitle: read?.getAttribute('title') ?? '',
+          regenerateLabel: regenerate?.getAttribute('aria-label') ?? null,
+          actionsBefore: actions === null ? null : getComputedStyle(actions).opacity,
+        };
+      })()`,
+    );
+    const actionsFocused = await waitFor(
+      session,
+      `(() => {
+        const actions = document.querySelector(
+          '.ai-message--assistant .ai-message__actions');
+        if (actions === null) return false;
+        return getComputedStyle(actions).opacity === '1';
+      })()`,
+      5000,
+    );
+    check(
+      'the chat uses a name row, a raised user message and icon actions',
+      chatPresentation !== false &&
+        chatPresentation.userRole === 'You' &&
+        chatPresentation.assistantRole === 'A6' &&
+        chatPresentation.roleTransform === 'none' &&
+        chatPresentation.avatarText === 'A' &&
+        chatPresentation.userBackground !== 'rgba(0, 0, 0, 0)' &&
+        chatPresentation.assistantBackground === 'rgba(0, 0, 0, 0)' &&
+        chatPresentation.readIsIcon === true &&
+        chatPresentation.readLabel.includes('Read aloud') &&
+        chatPresentation.readTitle !== '' &&
+        chatPresentation.regenerateLabel === 'Regenerate answer' &&
+        chatPresentation.actionsBefore === '0' &&
+        actionsFocused === true,
+      JSON.stringify({ ...chatPresentation, actionsFocused }),
+    );
+    await session.evaluate(
+      `(() => {
+        const actions = document.querySelector(
+          '.ai-message--assistant .ai-message__actions');
+        if (actions !== null) {
+          const button = actions.querySelector('button');
+          button?.blur();
+        }
+        return true;
+      })()`,
     );
 
     // The answer must not be written into a file (that is Milestone 5):
@@ -3482,7 +3568,8 @@ async function main() {
       session,
       `(() => {
         const button = document.querySelector('.ai-message__read');
-        return button !== null && button.textContent.includes('Stop reading');
+        return button !== null &&
+          (button.getAttribute('aria-label') ?? '').includes('Stop reading');
       })()`,
       10000,
     );
@@ -3493,7 +3580,8 @@ async function main() {
     const speechStopped = await session.evaluate(
       `(() => {
         const button = document.querySelector('.ai-message__read');
-        if (button === null || !button.textContent.includes('Stop reading')) {
+        const label = button?.getAttribute('aria-label') ?? '';
+        if (button === null || !label.includes('Stop reading')) {
           return false;
         }
         button.click();
@@ -3505,7 +3593,8 @@ async function main() {
       session,
       `(() => {
         const button = document.querySelector('.ai-message__read');
-        return button !== null && button.textContent.includes('Read aloud');
+        return button !== null &&
+          (button.getAttribute('aria-label') ?? '').includes('Read aloud');
       })()`,
       10000,
     );

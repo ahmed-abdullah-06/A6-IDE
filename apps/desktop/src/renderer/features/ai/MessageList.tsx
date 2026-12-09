@@ -190,11 +190,18 @@ export function MessageList({
           className={`ai-message ai-message--${message.role}`}
         >
           <div className="ai-message__header">
+            <span className="ai-message__avatar" aria-hidden="true">
+              {message.role === 'user'
+                ? 'Y'
+                : message.role === 'assistant'
+                  ? 'A'
+                  : 'S'}
+            </span>
             <span className="ai-message__role">
               {message.role === 'user'
                 ? 'You'
                 : message.role === 'assistant'
-                  ? 'Assistant'
+                  ? 'A6'
                   : 'System'}
             </span>
             <div className="ai-message__actions">
@@ -215,10 +222,14 @@ export function MessageList({
               onReadAloud !== undefined &&
               !(streaming && index === messages.length - 1) &&
               message.content.trim().length > 0 ? (
-                <button
-                  type="button"
+                <IconButton
+                  label={
+                    speakingIndex === index ? 'Stop reading' : 'Read aloud'
+                  }
                   className="ai-message__read"
-                  aria-pressed={speakingIndex === index}
+                  icon={<Icon name="speaker" size={13} />}
+                  size="sm"
+                  active={speakingIndex === index}
                   onClick={() => {
                     if (speakingIndex === index) {
                       onStopSpeech?.();
@@ -226,14 +237,7 @@ export function MessageList({
                     }
                     onReadAloud(message.content, index);
                   }}
-                  title={
-                    speakingIndex === index
-                      ? 'Stop reading the answer aloud'
-                      : 'Read the answer aloud (code blocks are skipped by default)'
-                  }
-                >
-                  {speakingIndex === index ? 'Stop reading' : 'Read aloud'}
-                </button>
+                />
               ) : null}
             </div>
           </div>

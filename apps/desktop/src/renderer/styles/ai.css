@@ -441,9 +441,25 @@
 .ai-panel__approval {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  min-width: 0;
+  margin: 6px 2px 0;
   color: var(--color-muted);
+  cursor: pointer;
   font-size: var(--font-size-small);
+  white-space: nowrap;
+}
+
+.ai-panel__approval input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.ai-panel__approval-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* The messages ------------------------------------------------------- */
@@ -471,10 +487,39 @@
 }
 
 .ai-message__role {
-  color: var(--color-faint);
+  color: var(--color-muted);
   font-size: var(--font-size-small);
   font-weight: 600;
-  text-transform: uppercase;
+}
+
+.ai-message__avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  color: var(--color-text);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.ai-message--assistant .ai-message__avatar {
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent-text);
+}
+
+/* Only the message of the user sits in a raised box; an answer is plain
+   text on the panel surface, like the chat of VS Code. */
+.ai-message--user .ai-message__content {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-raised);
 }
 
 .ai-message__content {
@@ -566,20 +611,37 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 2px 6px;
+  gap: 8px;
+  height: 22px;
+  padding: 0 8px;
   border-bottom: 1px solid var(--color-border);
-  color: var(--color-faint);
-  font-size: var(--font-size-small);
+  color: var(--color-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.ai-code__language {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .ai-code__copy {
   background: transparent;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
   color: var(--color-muted);
   cursor: pointer;
-  font-size: var(--font-size-small);
-  padding: 0 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 5px;
+}
+
+.ai-code__copy:hover,
+.ai-code__copy:focus-visible {
+  background: var(--surface-hover);
+  color: var(--color-text);
+  outline: none;
 }
 
 .ai-code__body {
@@ -587,8 +649,8 @@
   padding: 6px 8px;
   overflow-x: auto;
   font-family: var(--font-mono);
-  font-size: var(--font-size-small);
-  line-height: 1.45;
+  font-size: var(--font-size-code);
+  line-height: var(--line-height-code);
 }
 
 /* The provider settings ----------------------------------------------- */
@@ -933,43 +995,39 @@
 .ai-message__header {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-height: 18px;
 }
 
 .ai-message__actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   margin-left: auto;
+  opacity: 0;
+  transition: opacity var(--transition);
 }
 
-.ai-message__read {
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  color: var(--color-faint);
-  cursor: pointer;
-  font-size: var(--font-size-small);
-  padding: 1px 6px;
+.ai-message:hover .ai-message__actions,
+.ai-message:focus-within .ai-message__actions {
+  opacity: 1;
 }
 
-.ai-message__read:hover,
-.ai-message__read:focus-visible {
-  border-color: var(--color-border);
+.ai-message__read.ui-icon-button,
+.ai-message__regenerate.ui-icon-button {
+  color: var(--color-muted);
+}
+
+.ai-message__read.ui-icon-button:hover,
+.ai-message__read.ui-icon-button:focus-visible,
+.ai-message__regenerate.ui-icon-button:hover,
+.ai-message__regenerate.ui-icon-button:focus-visible {
   color: var(--color-text);
 }
 
-.ai-message__read[aria-pressed='true'] {
-  border-color: var(--color-danger);
+.ai-message__read.ui-icon-button--active {
+  background: var(--danger-soft);
   color: var(--color-danger);
-}
-
-.ai-message__regenerate.ui-icon-button {
-  color: var(--color-faint);
-}
-
-.ai-message__regenerate.ui-icon-button:hover {
-  color: var(--color-accent);
 }
 
 .voice-settings {

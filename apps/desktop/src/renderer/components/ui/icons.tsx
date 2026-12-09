@@ -58,6 +58,7 @@ export type IconName =
   | 'chevronUp'
   | 'chevronLeft'
   | 'copyPath'
+  | 'speaker'
   | 'arrowRight'
   | 'folderOpen'
   | 'folderClosed';
@@ -158,6 +159,10 @@ const ICON_PATHS: Record<IconName, readonly string[]> = {
   chevronUp: ['M6 15l6-6 6 6'],
   chevronLeft: ['M15 6l-6 6 6 6'],
   copyPath: ['M8 8h11v11H8z', 'M5 16H4V4h12v1'],
+  speaker: [
+    'M4 9v6h4l5 4V5L8 9H4z',
+    'M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14',
+  ],
   arrowRight: ['M5 12h14', 'm14 7 5 5-5 5'],
   folderOpen: [
     'M3 9h18l-2 10H5L3 9z',

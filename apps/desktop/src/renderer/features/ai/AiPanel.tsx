@@ -622,22 +622,28 @@ export function AiPanel({
           </p>
         ) : null}
         {mode === 'chat' && isCloud && ai.attachments.length > 0 ? (
-          <label className="ai-panel__approval">
+          <label
+            className="ai-panel__approval"
+            title="Send the attached files to the cloud provider for this message only."
+          >
             <input
               type="checkbox"
               checked={approveCloud}
               onChange={(event) => setApproveCloud(event.target.checked)}
             />
-            Send the attached files to the cloud provider
+            <span className="ai-panel__approval-label">Allow cloud attachments</span>
           </label>
         ) : mode === 'agent' && isCloud ? (
-          <label className="ai-panel__approval">
+          <label
+            className="ai-panel__approval"
+            title="Allow this run to send the content of the workspace to the cloud provider."
+          >
             <input
               type="checkbox"
               checked={agentApproveCloud}
               onChange={(event) => setAgentApproveCloud(event.target.checked)}
             />
-            Allow this run to send the content of the workspace to the cloud provider
+            <span className="ai-panel__approval-label">Allow workspace upload</span>
           </label>
         ) : null}
       </div>
