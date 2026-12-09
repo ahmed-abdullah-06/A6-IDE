@@ -3722,6 +3722,44 @@ async function main() {
       String(timeline).slice(0, 120),
     );
 
+    // LF9: the flat event list is a compact timeline with one block per run
+    // step, a status word and an expandable one-line tool call.
+    const timelineShape = await session.evaluate(
+      `(() => {
+        const steps = [...document.querySelectorAll('.agent-panel__step')];
+        const events = [...document.querySelectorAll('.agent-panel__event')];
+        const tool = document.querySelector('.agent-panel__event--tool-called');
+        return {
+          steps: steps.length,
+          events: events.length,
+          everyEventInStep: events.every(
+            (event) => event.closest('.agent-panel__step') !== null,
+          ),
+          statuses: steps.map((step) => step.getAttribute('data-status')),
+          statusWords: steps.map(
+            (step) => step.querySelector('.agent-panel__step-status')?.textContent.trim() ?? '',
+          ).filter((label) => label.length > 0),
+          toolIsDetails: tool !== null && tool.tagName.toLowerCase() === 'details',
+          toolSummary: tool?.querySelector('summary .agent-panel__event-tool')?.textContent.trim() ?? null,
+          toolDetail: tool?.querySelector('.agent-panel__event-detail') !== null,
+        };
+      })()`,
+    );
+    check(
+      'the agent timeline groups events into compact status blocks',
+      timelineShape.steps > 0 &&
+        timelineShape.events > 0 &&
+        timelineShape.everyEventInStep === true &&
+        timelineShape.statusWords.length === timelineShape.steps &&
+        timelineShape.statuses.every((status) =>
+          ['pending', 'running', 'done', 'failed'].includes(status),
+        ) &&
+        timelineShape.toolIsDetails === true &&
+        timelineShape.toolSummary === 'read_file' &&
+        timelineShape.toolDetail === true,
+      JSON.stringify(timelineShape),
+    );
+
     // The change must be a proposal; the file must not be written yet.
     const proposal = await waitFor(
       session,
@@ -3879,9 +3917,10 @@ async function main() {
     writeFileSync(path.join(fixture, 'notes.txt'), 'a newer edit\n');
     const previewed = await session.evaluate(
       `(() => {
-        const buttons = [...document.querySelectorAll('.agent-panel__action')];
+        const buttons = [...document.querySelectorAll(
+          '.agent-panel__report-file-action--danger, .agent-panel__action')];
         const revert = buttons.find(
-          (b) => b.textContent.includes('Revert the changes'),
+          (b) => b.textContent.includes('Revert'),
         );
         if (revert === undefined || revert.disabled) return false;
         revert.click();
