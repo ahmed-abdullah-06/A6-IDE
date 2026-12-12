@@ -253,9 +253,6 @@ function buildTimeline(events: readonly AgentEvent[]): TimelineStep[] {
   }
 
   for (const [index, step] of steps.entries()) {
-    if (step.terminal) {
-      continue;
-    }
     if (step.lines.length === 0) {
       // A step that ended without an event of its own is still complete when
       // a later step or the terminal event follows it.
