@@ -4038,6 +4038,56 @@ async function main() {
       JSON.stringify(finishedHeader),
     );
 
+    // LF9: the finished run ends in a report block. The changed file is a
+    // Source-Control-style row with Review and Revert, and the unverified
+    // warning appears once as a single banner.
+    const finishedReport = await session.evaluate(
+      `(() => {
+        const report = document.querySelector('.agent-panel__report');
+        const warnings = document.querySelectorAll(
+          '.agent-panel__verification--unverified');
+        const files = [...document.querySelectorAll('.agent-panel__report-file')];
+        return {
+          report: report !== null,
+          warningCount: warnings.length,
+          warningLabel: warnings[0]?.getAttribute('aria-label') ?? null,
+          verificationText: document.querySelector(
+            '.agent-panel__verification')?.textContent.trim() ?? null,
+          files: files.length,
+          names: files.map(
+            (file) => file.querySelector('.agent-panel__report-file-name')
+              ?.textContent.trim() ?? '',
+          ),
+          review: files.some(
+            (file) => file.textContent.includes('Review'),
+          ),
+          revert: files.some(
+            (file) => file.textContent.includes('Revert'),
+          ),
+          stepStatuses: [...document.querySelectorAll('.agent-panel__step')]
+            .map((step) => step.getAttribute('data-status')),
+          stepTitles: [...document.querySelectorAll('.agent-panel__step-title')]
+            .map((step) => step.textContent.trim()),
+        };
+      })()`,
+    );
+    check(
+      'the finished report lists the changed file and one unverified warning',
+      finishedReport.report === true &&
+        finishedReport.warningCount === 1 &&
+        finishedReport.warningLabel === 'Not verified' &&
+        finishedReport.files >= 1 &&
+        finishedReport.names.includes('notes.txt') &&
+        finishedReport.review === true &&
+        finishedReport.revert === true &&
+        finishedReport.stepStatuses.length > 0 &&
+        finishedReport.stepStatuses[finishedReport.stepStatuses.length - 1] ===
+          'done' &&
+        finishedReport.stepStatuses.includes('pending') === false &&
+        finishedReport.stepTitles.includes('Finished'),
+      JSON.stringify(finishedReport),
+    );
+
     // A rejected proposal must leave the disk untouched.
     agentAnswers.length = 0;
     agentAnswers.push(
