@@ -514,7 +514,7 @@
 }
 
 /* Only the message of the user sits in a raised box; an answer is plain
-   text on the panel surface, like the chat of VS Code. */
+   text on the panel surface. */
 .ai-message--user .ai-message__content {
   padding: 6px 8px;
   border: 1px solid var(--border);

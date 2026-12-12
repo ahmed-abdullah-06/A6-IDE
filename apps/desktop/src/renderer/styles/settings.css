@@ -151,8 +151,8 @@
   background: transparent;
 }
 
-/* Flat, VS Code-style settings rows: label and description on the left,
-   the control on the right. The AI panel keeps its own compact layout. */
+/* Flat settings rows: label and description on the left, the control on
+   the right. The AI panel keeps its own compact layout. */
 .settings-view__section .ui-toggle {
   flex-direction: row-reverse;
   justify-content: space-between;
